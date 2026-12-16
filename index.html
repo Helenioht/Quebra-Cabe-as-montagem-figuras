@@ -43,7 +43,6 @@
             z-index: -1; opacity: .3; filter: blur(6px);
         }
 
-        /* TÍTULO PEQUENO E NA MEDIDA */
         header h1 {
             text-align: center;
             font-size: 1.2rem;
@@ -55,10 +54,24 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,.8));
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             line-height: 1.3;
         }
         @media (min-width: 500px) { header h1 { font-size: 1.45rem; } }
+
+        .barra-idioma {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        .barra-idioma select {
+            flex: none;
+            min-width: 135px;
+            padding: 6px 10px;
+            font-size: .8rem;
+            background: #131c31;
+            border-color: rgba(212, 175, 55, 0.4);
+        }
 
         .controles { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
         .linha { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -117,7 +130,6 @@
             background: var(--borda);
         }
 
-        /* PEÇAS COM NÚMERO (SEMPRE VISÍVEL) */
         .peca {
             background-repeat: no-repeat;
             cursor: pointer;
@@ -256,20 +268,30 @@
 <body>
 
 <div class="container">
-    <header><h1>✦ Quebra Cabeça - Helenio ✦</h1></header>
+    <div class="barra-idioma">
+        <select id="lang" aria-label="Idioma">
+            <option value="pt" selected>🇧🇷 Português</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+        </select>
+    </div>
+
+    <header><h1 id="titulo-app">🧩 Quebra Cabeça - Helenio 🧩</h1></header>
 
     <div class="controles">
         <div class="linha">
             <select id="dif">
-                <option value="3">Fácil (3×3)</option>
-                <option value="4" selected>Médio (4×4)</option>
-                <option value="5">Difícil (5×5)</option>
+                <option value="3" id="opt-3">Fácil (3×3)</option>
+                <option value="4" id="opt-4" selected>Médio (4×4)</option>
+                <option value="5" id="opt-5">Difícil (5×5)</option>
             </select>
-            <button id="btn-novo" class="btn-ouro">🎲 Novo Jogo</button>
+            <button id="btn-novo" class="btn-ouro">🔄 Novo Jogo</button>
         </div>
         <div class="linha">
             <div class="upload">
-                <button style="width:100%">📁 Sua Imagem</button>
+                <button id="btn-img" style="width:100%">🖼️ Sua Imagem</button>
                 <input type="file" id="up" accept="image/*">
             </div>
             <button id="btn-resolver" class="btn-resolver">🧠 Resolver</button>
@@ -277,16 +299,16 @@
     </div>
 
     <div class="status">
-        <div>Movimentos: <span id="mov">0</span></div>
-        <div>Status: <span id="st">Em jogo</span></div>
+        <div><span id="lbl-mov">Movimentos</span>: <span id="mov">0</span></div>
+        <div><span id="lbl-st">Status</span>: <span id="st">Em jogo</span></div>
     </div>
 
     <div id="area"><div id="tab"></div></div>
 
-    <!-- SEÇÃO PIX INSERIDA -->
+    <!-- SEÇÃO PIX -->
     <div class="pix-container">
-        <div class="pix-titulo">🤝 Gostou? Apoie o projeto</div>
-        <div class="pix-nome">Favorecido: Helenio Henriques Teixeira</div>
+        <div class="pix-titulo" id="pix-titulo">💛 Gostou? Apoie o projeto</div>
+        <div class="pix-nome" id="pix-nome">Favorecido: Helenio Henriques Teixeira</div>
         <div class="pix-caixa-chave">
             <input type="text" id="pix-key" class="pix-chave-input" value="00020126880014BR.GOV.BCB.PIX01369a88bdf2-eb37-4d32-b5cb-0acab9d5d31e0226Quer contribuir ? obrigado5204000053039865802BR5925Helenio Henriques Teixeir6009SAO PAULO621405105EiXqZySOv6304CF59" readonly>
             <button id="btn-copiar-pix" class="btn-copiar-pix" onclick="copiarPix()">Copiar Pix</button>
@@ -294,15 +316,15 @@
     </div>
 </div>
 
-<div class="rodape">Peças numeradas • Clique na peça ao lado do espaço vazio</div>
+<div class="rodape" id="rodape">Peças numeradas • Clique na peça ao lado do espaço vazio</div>
 
-<!-- IMAGEM INSERIDA NO RODAPÉ -->
-<img src="https://i.ibb.co/j9X6VG9B/image.png" alt="Imagem Rodapé" class="imagem-rodape">
+<!-- IMAGEM INSERIDA NO FINAL DO APLICATIVO -->
+<img src="https://raw.githubusercontent.com/Helenioht/Quebra-Cabe-as-montagem-figuras/main/quebra%20cabe%C3%A7a.png" alt="Quebra Cabeça" class="imagem-rodape">
 
 <div class="modal" id="modal">
     <div class="cx">
-        <h2>🏆 Parabéns!</h2>
-        <p>Você resolveu em <strong id="fmov">0</strong> movimentos.</p>
+        <h2 id="mod-titulo">🏆 Parabéns!</h2>
+        <p id="mod-texto">Você resolveu em <strong id="fmov">0</strong> movimentos.</p>
         <button id="btn-jogar" class="btn-ouro" style="width:100%">🔄 Jogar Novamente</button>
     </div>
 </div>
@@ -310,6 +332,143 @@
 <canvas id="confete"></canvas>
 
 <script>
+const I18N = {
+    pt: {
+        pageTitle: 'Quebra Cabeça - Helenio',
+        header: '🧩 Quebra Cabeça - Helenio 🧩',
+        easy: 'Fácil (3×3)',
+        medium: 'Médio (4×4)',
+        hard: 'Difícil (5×5)',
+        newGame: '🔄 Novo Jogo',
+        yourImage: '🖼️ Sua Imagem',
+        solve: '🧠 Resolver',
+        calculating: '⏳ Calculando...',
+        moving: '⚡ Movendo...',
+        moves: 'Movimentos',
+        status: 'Status',
+        inGame: 'Em jogo',
+        solving: 'Resolvendo...',
+        solvedManual: '✅ Resolvido!',
+        solvedAuto: '✅ Imagem formada! Clique em Novo Jogo',
+        pixTitle: '💛 Gostou? Apoie o projeto',
+        pixBeneficiary: 'Favorecido: Helenio Henriques Teixeira',
+        copyPix: 'Copiar Pix',
+        copiedPix: 'Copiado!',
+        footer: 'Peças numeradas • Clique na peça ao lado do espaço vazio',
+        winTitle: '🏆 Parabéns!',
+        winMsg: (m) => `Você resolveu em <strong id="fmov">${m}</strong> movimentos.`,
+        playAgain: '🔄 Jogar Novamente'
+    },
+    en: {
+        pageTitle: 'Sliding Puzzle - Helenio',
+        header: '🧩 Sliding Puzzle - Helenio 🧩',
+        easy: 'Easy (3×3)',
+        medium: 'Medium (4×4)',
+        hard: 'Hard (5×5)',
+        newGame: '🔄 New Game',
+        yourImage: '🖼️ Your Image',
+        solve: '🧠 Solve',
+        calculating: '⏳ Calculating...',
+        moving: '⚡ Moving...',
+        moves: 'Moves',
+        status: 'Status',
+        inGame: 'Playing',
+        solving: 'Solving...',
+        solvedManual: '✅ Solved!',
+        solvedAuto: '✅ Image completed! Click New Game',
+        pixTitle: '💛 Liked it? Support the project',
+        pixBeneficiary: 'Recipient: Helenio Henriques Teixeira',
+        copyPix: 'Copy Pix',
+        copiedPix: 'Copied!',
+        footer: 'Numbered tiles • Click a tile next to the empty space',
+        winTitle: '🏆 Congratulations!',
+        winMsg: (m) => `You solved it in <strong id="fmov">${m}</strong> moves.`,
+        playAgain: '🔄 Play Again'
+    },
+    es: {
+        pageTitle: 'Rompecabezas - Helenio',
+        header: '🧩 Rompecabezas - Helenio 🧩',
+        easy: 'Fácil (3×3)',
+        medium: 'Medio (4×4)',
+        hard: 'Difícil (5×5)',
+        newGame: '🔄 Nuevo Juego',
+        yourImage: '🖼️ Tu Imagen',
+        solve: '🧠 Resolver',
+        calculating: '⏳ Calculando...',
+        moving: '⚡ Moviendo...',
+        moves: 'Movimientos',
+        status: 'Estado',
+        inGame: 'En juego',
+        solving: 'Resolviendo...',
+        solvedManual: '✅ ¡Resuelto!',
+        solvedAuto: '✅ ¡Imagen completada! Haz clic en Nuevo Juego',
+        pixTitle: '💛 ¿Te gustó? Apoya el proyecto',
+        pixBeneficiary: 'Beneficiario: Helenio Henriques Teixeira',
+        copyPix: 'Copiar Pix',
+        copiedPix: '¡Copiado!',
+        footer: 'Piezas numeradas • Haz clic en la pieza junto al espacio vacío',
+        winTitle: '🏆 ¡Felicidades!',
+        winMsg: (m) => `Lo resolviste en <strong id="fmov">${m}</strong> movimientos.`,
+        playAgain: '🔄 Jugar de Nuevo'
+    },
+    fr: {
+        pageTitle: 'Taquin Puzzle - Helenio',
+        header: '🧩 Taquin Puzzle - Helenio 🧩',
+        easy: 'Facile (3×3)',
+        medium: 'Moyen (4×4)',
+        hard: 'Difficile (5×5)',
+        newGame: '🔄 Nouveau Jeu',
+        yourImage: '🖼️ Votre Image',
+        solve: '🧠 Résoudre',
+        calculating: '⏳ Calcul...',
+        moving: '⚡ Déplacement...',
+        moves: 'Coups',
+        status: 'Statut',
+        inGame: 'En cours',
+        solving: 'Résolution...',
+        solvedManual: '✅ Résolu !',
+        solvedAuto: '✅ Image terminée ! Cliquez sur Nouveau Jeu',
+        pixTitle: '💛 Vous aimez ? Soutenez le projet',
+        pixBeneficiary: 'Bénéficiaire : Helenio Henriques Teixeira',
+        copyPix: 'Copier Pix',
+        copiedPix: 'Copié !',
+        footer: 'Pièces numérotées • Cliquez sur la pièce à côté de la case vide',
+        winTitle: '🏆 Félicitations !',
+        winMsg: (m) => `Vous avez résolu en <strong id="fmov">${m}</strong> coups.`,
+        playAgain: '🔄 Rejouer'
+    },
+    vi: {
+        pageTitle: 'Trò Chơi Xếp Hình - Helenio',
+        header: '🧩 Trò Chơi Xếp Hình - Helenio 🧩',
+        easy: 'Dễ (3×3)',
+        medium: 'Trung bình (4×4)',
+        hard: 'Khó (5×5)',
+        newGame: '🔄 Chơi Mới',
+        yourImage: '🖼️ Ảnh Của Bạn',
+        solve: '🧠 Tự Giải',
+        calculating: '⏳ Đang tính...',
+        moving: '⚡ Đang xếp...',
+        moves: 'Số bước',
+        status: 'Trạng thái',
+        inGame: 'Đang chơi',
+        solving: 'Đang giải...',
+        solvedManual: '✅ Đã hoàn thành!',
+        solvedAuto: '✅ Đã xếp xong! Nhấn Chơi Mới',
+        pixTitle: '💛 Thích trò chơi? Ủng hộ dự án',
+        pixBeneficiary: 'Người nhận: Helenio Henriques Teixeira',
+        copyPix: 'Sao chép Pix',
+        copiedPix: 'Đã chép!',
+        footer: 'Các ô được đánh số • Nhấn vào ô cạnh khoảng trống',
+        winTitle: '🏆 Chúc mừng!',
+        winMsg: (m) => `Bạn đã hoàn thành trong <strong id="fmov">${m}</strong> bước.`,
+        playAgain: '🔄 Chơi Lại'
+    }
+};
+
+let idiomaAtual = 'pt';
+let estadoStatus = 'inGame'; // 'inGame' | 'solving' | 'solvedManual' | 'solvedAuto'
+let estadoBotaoResolver = 'solve'; // 'solve' | 'calculating' | 'moving'
+
 let N = 4, T = N*N;
 let estado = [];
 let mov = 0;
@@ -318,6 +477,7 @@ let ocupado = false;
 let img = '';
 let temImg = false;
 
+const langSelect = document.getElementById('lang');
 const tab = document.getElementById('tab');
 const elMov = document.getElementById('mov');
 const st = document.getElementById('st');
@@ -326,23 +486,48 @@ const btnNovo = document.getElementById('btn-novo');
 const btnResolver = document.getElementById('btn-resolver');
 const up = document.getElementById('up');
 const modal = document.getElementById('modal');
-const fmov = document.getElementById('fmov');
 const btnJogar = document.getElementById('btn-jogar');
 const cv = document.getElementById('confete');
 const ctx = cv.getContext('2d');
 
+function aplicarIdioma(cod) {
+    idiomaAtual = I18N[cod] ? cod : 'pt';
+    const t = I18N[idiomaAtual];
+    document.documentElement.lang = idiomaAtual === 'pt' ? 'pt-BR' : idiomaAtual;
+    document.title = t.pageTitle;
+    document.getElementById('titulo-app').textContent = t.header;
+    document.getElementById('opt-3').textContent = t.easy;
+    document.getElementById('opt-4').textContent = t.medium;
+    document.getElementById('opt-5').textContent = t.hard;
+    btnNovo.textContent = t.newGame;
+    document.getElementById('btn-img').textContent = t.yourImage;
+    btnResolver.textContent = t[estadoBotaoResolver];
+    document.getElementById('lbl-mov').textContent = t.moves;
+    document.getElementById('lbl-st').textContent = t.status;
+    st.textContent = t[estadoStatus];
+    document.getElementById('pix-titulo').textContent = t.pixTitle;
+    document.getElementById('pix-nome').textContent = t.pixBeneficiary;
+    document.getElementById('btn-copiar-pix').textContent = t.copyPix;
+    document.getElementById('rodape').textContent = t.footer;
+    document.getElementById('mod-titulo').textContent = t.winTitle;
+    document.getElementById('mod-texto').innerHTML = t.winMsg(mov);
+    btnJogar.textContent = t.playAgain;
+}
+
+langSelect.addEventListener('change', (e) => aplicarIdioma(e.target.value));
+
 function copiarPix() {
+    const t = I18N[idiomaAtual];
     const inputPix = document.getElementById('pix-key');
     inputPix.select();
     inputPix.setSelectionRange(0, 99999);
     navigator.clipboard.writeText(inputPix.value).then(() => {
         const btn = document.getElementById('btn-copiar-pix');
-        const txtOriginal = btn.textContent;
-        btn.textContent = 'Copiado!';
+        btn.textContent = t.copiedPix;
         btn.style.background = '#10b981';
         btn.style.color = '#fff';
         setTimeout(() => {
-            btn.textContent = txtOriginal;
+            btn.textContent = I18N[idiomaAtual].copyPix;
             btn.style.background = '';
             btn.style.color = '';
         }, 2000);
@@ -382,15 +567,19 @@ function redimC(){ cv.width = window.innerWidth; cv.height = window.innerHeight;
 function inicio(){
     redimC();
     window.addEventListener('resize', redimC);
+    aplicarIdioma('pt');
     carregarImg(IMG_INI);
 }
 function reset(){
+    const t = I18N[idiomaAtual];
     mov = 0; elMov.textContent = '0';
-    st.textContent = 'Em jogo'; st.className = '';
+    estadoStatus = 'inGame';
+    st.textContent = t.inGame; st.className = '';
     jogando = true; ocupado = false;
     btnResolver.disabled = false;
     btnResolver.classList.remove('ocupado');
-    btnResolver.textContent = '🧠 Resolver';
+    estadoBotaoResolver = 'solve';
+    btnResolver.textContent = t.solve;
     embaralha();
     desenha();
 }
@@ -479,11 +668,13 @@ function move(idxPeca, idxVazio, somar=true, anim=true){
 }
 
 function vitoriaManual(){
+    const t = I18N[idiomaAtual];
     jogando = false; ocupado = false;
     btnResolver.disabled = false;
     btnResolver.classList.remove('ocupado');
-    st.textContent = '✅ Resolvido!'; st.className = 'ok';
-    fmov.textContent = mov;
+    estadoStatus = 'solvedManual';
+    st.textContent = t.solvedManual; st.className = 'ok';
+    document.getElementById('mod-texto').innerHTML = t.winMsg(mov);
     sVit();
     setTimeout(()=>{ modal.style.display='flex'; confete(); }, 350);
 }
@@ -495,13 +686,16 @@ btnResolver.addEventListener('click', async () => {
     ocupado = true;
     btnResolver.disabled = true;
     btnResolver.classList.add('ocupado');
-    btnResolver.textContent = '🔮 Calculando...';
-    st.textContent = 'Resolvendo...'; st.className = 'res';
+    estadoBotaoResolver = 'calculating';
+    btnResolver.textContent = I18N[idiomaAtual].calculating;
+    estadoStatus = 'solving';
+    st.textContent = I18N[idiomaAtual].solving; st.className = 'res';
     sRes();
 
     const passos = N === 3 ? await bfs() : await guloso();
 
-    btnResolver.textContent = `✨ Movendo...`;
+    estadoBotaoResolver = 'moving';
+    btnResolver.textContent = I18N[idiomaAtual].moving;
     await animar(passos);
     await ajusteFinal();
     finalizarResolucao();
@@ -643,8 +837,10 @@ function finalizarResolucao(){
     ocupado = false;
     btnResolver.disabled = false;
     btnResolver.classList.remove('ocupado');
-    btnResolver.textContent = '🧠 Resolver';
-    st.textContent = '✅ Imagem formada! Clique em Novo Jogo';
+    estadoBotaoResolver = 'solve';
+    btnResolver.textContent = I18N[idiomaAtual].solve;
+    estadoStatus = 'solvedAuto';
+    st.textContent = I18N[idiomaAtual].solvedAuto;
     st.className = 'ok';
     desenha();
     sVit();
